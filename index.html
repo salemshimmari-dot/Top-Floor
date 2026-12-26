@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top floor</title>
+<meta name="claude:search" content="A trivia climbing game set in a skyscraper at dusk. You start as one of a billion applicants and pick a trivia category for each floor; right answers earn salary and promote you from intern to CEO, chairman and billionaire. Boss rounds, a break-room shop, random office events, streaks and an express elevator keep runs different. A quiz ladder game in the style of a game-show money ladder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4ede4,#121a22);--ink:light-dark(#18222c,#eef2f5);--card:light-dark(#ffffff,#1c2731);--line:light-dark(#e2d8cc,#2c3946);--soft:light-dark(#5d6873,#a6b2bd);
+--coral:#ff5a4e;--gold:#ffc861;--glass:#1f3447;--good:#1f9d63;--bad:#d93a30}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;font-weight:900;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 32px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+h1{font-size:clamp(36px,6vw,52px)}
+header p{margin:4px 0 0;color:var(--soft);max-width:52ch}
+.odds{text-align:right}
+.odds small{display:block;color:var(--soft);font-size:13px}
+.odds .big{font-size:clamp(28px,4.4vw,40px);color:var(--coral);font-variant-numeric:tabular-nums}
+.game{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}.scene{order:2}}
+
+.scene{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(#244a66 0%,#4f7590 38%,#e9a27a 78%,#f6c99a 100%);padding:28px 18px 0;min-height:600px;display:flex;flex-direction:column;justify-content:flex-end}
+:root[data-theme=dark] .scene{background:linear-gradient(#0b1a29 0%,#1b3550 45%,#7a4f5a 85%,#a8705f 100%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .scene{background:linear-gradient(#0b1a29 0%,#1b3550 45%,#7a4f5a 85%,#a8705f 100%)}}
+.sky{position:absolute;inset:0;width:100%;height:100%}
+.tower{position:relative;margin:0 auto;width:min(100%,300px)}
+.spire{height:40px;display:flex;justify-content:center}
+.spire i{display:block;width:4px;height:40px;background:#8fa6b8;position:relative}
+.spire i::before{content:"";position:absolute;top:-6px;left:-3px;width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.roof{height:14px;margin:0 22px;background:#2b4357;border-radius:6px 6px 0 0}
+.floors{display:flex;flex-direction:column-reverse;background:var(--glass);border-left:6px solid #2b4357;border-right:6px solid #12212e;box-shadow:14px 0 0 rgba(10,20,30,.18)}
+.fl{position:relative;height:29px;display:flex;align-items:center;gap:8px;padding:0 8px;border-top:2px solid #162838;transition:background .4s}
+.win{flex:0 0 42%;height:15px;background:repeating-linear-gradient(90deg,#2e4c66 0 10px,transparent 10px 14px);border-radius:2px;transition:background .4s}
+.fl .t{padding-left:22px;font-size:13px;font-weight:600;color:#9fb6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl.boss{border-top-color:var(--coral)}
+.fl.boss .t{color:#ffb0a8}
+.fl.lit .win{background:repeating-linear-gradient(90deg,#ffd27a 0 10px,transparent 10px 14px)}
+.fl.lit .t{color:#ffe3a8}
+.fl.now{background:#2a4a63}
+.fl.now .t{color:#fff}
+.fl.top .t{color:var(--gold)}
+.lobby{height:34px;background:#12212e;display:flex;justify-content:center;align-items:flex-end;border-left:6px solid #2b4357;border-right:6px solid #12212e}
+.lobby b{display:block;width:44px;height:24px;background:#ffd27a;border-radius:4px 4px 0 0;opacity:.85}
+.ground{height:22px;margin:0 -18px;background:#1a2733}
+.me{position:absolute;left:calc(42% + 2px);width:22px;height:27px;transition:bottom .9s cubic-bezier(.5,0,.2,1);pointer-events:none}
+.pop{position:absolute;left:50%;transform:translateX(-50%);font-weight:700;font-size:13px;color:#fff;background:rgba(0,0,0,.55);padding:2px 10px;border-radius:99px;white-space:nowrap;animation:rise 1.8s ease-out forwards;pointer-events:none;z-index:2}
+.pop.hot{background:var(--coral)}
+@keyframes rise{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-56px)}}
+@media(prefers-reduced-motion:reduce){.me,.fl,.win{transition:none}.pop{animation:none}}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:16px}
+.hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;color:var(--soft);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.hud b{color:var(--ink);font-size:16px}
+.hud .cash b{color:var(--good)}
+.streak b{color:var(--coral)}
+.strikes{display:inline-flex;gap:5px;vertical-align:middle}
+.strikes span{width:13px;height:13px;border-radius:50%;background:var(--coral)}
+.strikes span.off{background:var(--line)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--gold);color:#3a2a00}
+.timer{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--coral);border-radius:99px}
+.cat{font-size:14px;color:var(--soft);font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700}
+.scramble{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(34px,6vw,52px);letter-spacing:.18em;color:var(--coral);font-weight:900}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}}
+button,input{font:inherit}
+button{cursor:pointer;border-radius:12px;min-height:46px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.opt{text-align:left;padding:12px 16px;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:600;font-size:17px;display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--coral)}
+.opt kbd{font:700 13px Inter,sans-serif;flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:var(--line);color:var(--ink)}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--bg))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--bg))}
+.opt.gone{visibility:hidden}
+.opt:disabled{cursor:default}
+.typerow{display:flex;gap:10px;flex-wrap:wrap}
+.typerow input{flex:1 1 200px;font-size:20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.typerow input.ok{border-color:var(--good)}.typerow input.no{border-color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:8px 14px;font-weight:600;font-size:15px}
+.ghost:disabled{opacity:.4;cursor:default}
+.go{background:var(--coral);color:#fff;border:0;padding:12px 24px;font-weight:700;font-size:17px}
+.go.alt{background:var(--ink);color:var(--card)}
+.msg{min-height:24px;font-weight:600}
+.msg.ok{color:var(--good)}.msg.no{color:var(--bad)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.stack p{margin:0;color:var(--soft);max-width:62ch}
+.stack p b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cardbtn{text-align:left;padding:16px;background:var(--bg);color:var(--ink);border:2px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:120px;border-radius:14px}
+.cardbtn:hover{border-color:var(--coral)}
+.cardbtn h3{font-size:26px;font-weight:700}
+.cardbtn span{font-size:14px;color:var(--soft)}
+.cardbtn em{font-style:normal;font-weight:700;color:var(--good);font-size:14px;margin-top:auto}
+.cardbtn.mystery{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cardbtn.mystery span{color:color-mix(in srgb,var(--card) 70%,var(--ink))}
+.cardbtn.mystery em{color:var(--gold)}
+.event{border-radius:14px;padding:20px;background:color-mix(in srgb,var(--gold) 22%,var(--card));border:2px solid var(--gold)}
+.event.boss{background:color-mix(in srgb,var(--coral) 14%,var(--card));border-color:var(--coral)}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.shop{grid-template-columns:minmax(0,1fr)}}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.item div{display:flex;flex-direction:column}
+.item small{color:var(--soft);font-size:13px}
+.item button{flex:none;padding:6px 14px;background:var(--good);color:#fff;border:0;font-weight:700;min-height:40px}
+.item button:disabled{background:var(--line);color:var(--soft);cursor:default}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font-size:13px}
+.ladder li{padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.ladder li.b{border-color:var(--coral);color:var(--coral);font-weight:700}
+.ladder li:last-child{background:var(--gold);color:#3a2a00;border-color:var(--gold);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{background:var(--bg);border-radius:12px;padding:12px}
+.stats small{display:block;color:var(--soft);font-size:13px}
+.stats b{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:28px}
+.board{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.board li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:8px;background:var(--bg)}
+.board li.me2{outline:2px solid var(--coral)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Top floor</h1>
+    <p>A billion people want the penthouse office. Pick your topics, answer fast, and climb.</p>
+  </div>
+  <div class="odds"><small>You are</small><span class="big" id="odds">1 in 1,000,000,000</span></div>
+</header>
+
+<div class="game">
+  <div class="scene" aria-hidden="true">
+    <svg class="sky" viewBox="0 0 400 600" preserveAspectRatio="xMidYMax slice">
+      <circle cx="320" cy="430" r="46" fill="#ffe0a8" opacity=".7"/>
+      <g fill="#ffffff" opacity=".35"><ellipse cx="80" cy="110" rx="46" ry="10"/><ellipse cx="300" cy="170" rx="60" ry="9"/><ellipse cx="190" cy="70" rx="30" ry="6"/></g>
+      <g fill="#6d8aa1" opacity=".55"><rect x="0" y="380" width="40" height="220"/><rect x="44" y="330" width="30" height="270"/><rect x="330" y="350" width="34" height="250"/><rect x="366" y="300" width="34" height="300"/></g>
+      <g fill="#3e5a72" opacity=".8"><rect x="-4" y="450" width="56" height="150"/><rect x="18" y="420" width="22" height="30"/><rect x="342" y="430" width="62" height="170"/><rect x="300" y="480" width="40" height="120"/></g>
+    </svg>
+    <div class="tower" id="tower">
+      <div class="spire"><i></i></div>
+      <div class="roof"></div>
+      <div class="floors" id="floors"></div>
+      <div class="lobby"><b></b></div>
+      <svg class="me" id="me" viewBox="0 0 22 27"><circle cx="11" cy="5" r="4.5" fill="#ffd9b8"/><path d="M3 26 L4 14 Q11 9 18 14 L19 26 Z" fill="#20303e"/><path d="M11 12 L13 15 L11 22 L9 15 Z" fill="#ff5a4e"/><path d="M8 11 L11 13 L14 11" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
+    </div>
+    <div class="ground"></div>
+  </div>
+
+  <section class="panel" id="panel" aria-live="polite"></section>
+</div>
+</div>
+
+<script>
+{
+/* ---------- ladder ---------- */
+const TITLES=["Applicant","Intern","Mailroom clerk","Assistant","Associate","Analyst","Team lead","Manager","Senior manager","Director","Vice president","Senior VP","Chief financial officer","CEO","Chairman of the board","Billionaire"];
+const TOP=15, POOL=1e9, BASE_TIME=20;
+const BOSS={5:{n:'The hiring panel',d:'Three panelists, three quick questions. Get two right to land the Analyst job.'},10:{n:'The VP gauntlet',d:'The executives want proof. Three hard questions, twelve seconds each, two to pass.'},15:{n:'The board vote',d:'The board decides who takes the penthouse. Two out of three, and the billion is yours.'}};
+
+/* ---------- handwritten bank: [tier, question, answer, wrong, wrong, wrong] ---------- */
+const BANK={
+sci:{n:'Science',d:'Atoms, forces and lab coats',q:[
+['e','What force keeps us on the ground?','Gravity','Magnetism','Friction','Inertia'],
+['e','What is H2O more commonly called?','Water','Salt','Hydrogen peroxide','Ammonia'],
+['e','Which gas do humans breathe out that plants use?','Carbon dioxide','Oxygen','Helium','Nitrogen'],
+['e','At sea level, water boils at how many degrees Celsius?','100','90','80','120'],
+['m','What particle carries a negative charge?','Electron','Proton','Neutron','Photon'],
+['m','What is the most abundant gas in Earth\u2019s atmosphere?','Nitrogen','Oxygen','Argon','Carbon dioxide'],
+['m','What does a Geiger counter detect?','Radiation','Earthquakes','Humidity','Magnetism'],
+['m','Who described the three laws of motion?','Isaac Newton','Galileo Galilei','Johannes Kepler','Albert Einstein'],
+['m','A substance with a pH below 7 is called what?','An acid','A base','A salt','An alkali'],
+['m','What is the hardest natural substance?','Diamond','Quartz','Granite','Titanium'],
+['h','At what temperature are Celsius and Fahrenheit equal?','\u221240','0','\u221232','100'],
+['h','What is the SI unit of electrical resistance?','Ohm','Volt','Ampere','Watt'],
+['h','Absolute zero is roughly how many degrees Celsius?','\u2212273','\u2212100','\u2212459','\u2212173'],
+['h','Which is the only metal that is liquid at room temperature?','Mercury','Gallium','Lead','Sodium']]},
+nat:{n:'Nature',d:'Animals, plants and wild facts',q:[
+['e','How many legs does a spider have?','8','6','10','12'],
+['e','What is the tallest animal in the world?','Giraffe','Elephant','Ostrich','Moose'],
+['e','What is the fastest land animal?','Cheetah','Lion','Greyhound','Horse'],
+['e','What is the largest mammal on Earth?','Blue whale','African elephant','Sperm whale','Giraffe'],
+['e','Which tree produces acorns?','Oak','Maple','Pine','Birch'],
+['m','What is a baby kangaroo called?','A joey','A kid','A cub','A calf'],
+['m','How many hearts does an octopus have?','3','1','2','8'],
+['m','What is the only mammal capable of true flight?','Bat','Flying squirrel','Sugar glider','Colugo'],
+['m','What kind of animal is a Komodo dragon?','Lizard','Snake','Crocodile','Turtle'],
+['m','What is the tallest living bird?','Ostrich','Emu','Albatross','Condor'],
+['h','A group of owls is called a what?','Parliament','Murder','Pod','Troop'],
+['h','A group of crows is called a what?','Murder','Parliament','Gaggle','Pride'],
+['h','Which animal has the longest pregnancy, at almost two years?','African elephant','Blue whale','Giraffe','Rhinoceros'],
+['h','How many eyes does a honeybee have?','5','2','4','6']]},
+spc:{n:'Space',d:'Planets, moons and rockets',q:[
+['e','Which planet is known as the Red Planet?','Mars','Venus','Jupiter','Mercury'],
+['e','What is the largest planet in our solar system?','Jupiter','Saturn','Neptune','Earth'],
+['e','Which planet is closest to the Sun?','Mercury','Venus','Mars','Earth'],
+['e','What is the name of our galaxy?','The Milky Way','Andromeda','Whirlpool','Sombrero'],
+['e','How many planets are in our solar system?','8','9','7','10'],
+['m','Who was the first person to walk on the Moon?','Neil Armstrong','Buzz Aldrin','Yuri Gagarin','John Glenn'],
+['m','Roughly how long does sunlight take to reach Earth?','8 minutes','8 seconds','8 hours','1 day'],
+['m','Which is the hottest planet in our solar system?','Venus','Mercury','Mars','Jupiter'],
+['m','Who was the first human in space?','Yuri Gagarin','Neil Armstrong','Alan Shepard','John Glenn'],
+['m','Which world was reclassified as a dwarf planet in 2006?','Pluto','Ceres','Eris','Makemake'],
+['h','Which planet spins on its side, tilted about 98 degrees?','Uranus','Neptune','Saturn','Venus'],
+['h','What is the largest moon of Mars?','Phobos','Deimos','Titan','Europa'],
+['h','What is the largest moon in the solar system?','Ganymede','Titan','Callisto','Io'],
+['h','Where is Olympus Mons, the tallest volcano in the solar system?','Mars','Venus','Io','The Moon']]},
+his:{n:'History',d:'Empires, wars and turning points',q:[
+['e','Who was the first President of the United States?','George Washington','Abraham Lincoln','Thomas Jefferson','John Adams'],
+['e','Which ancient people built the pyramids at Giza?','Egyptians','Romans','Greeks','Maya'],
+['e','Julius Caesar was a leader of which empire\u2019s republic?','Rome','Greece','Persia','Egypt'],
+['m','Which country gave the Statue of Liberty to the United States?','France','England','Spain','Italy'],
+['m','Who was British Prime Minister for most of World War II?','Winston Churchill','Neville Chamberlain','Clement Attlee','Lloyd George'],
+['m','Who was the first woman to win a Nobel Prize?','Marie Curie','Rosalind Franklin','Ada Lovelace','Florence Nightingale'],
+['m','Which ship carried the Pilgrims to America in 1620?','Mayflower','Santa Mar\u00eda','Endeavour','Beagle'],
+['h','Which wonder of the ancient world stood in Alexandria?','The Lighthouse','The Colossus','The Hanging Gardens','The Mausoleum'],
+['h','The Hundred Years\u2019 War was fought mainly between England and which country?','France','Spain','Scotland','The Netherlands'],
+['h','Who was the last active pharaoh of ancient Egypt?','Cleopatra VII','Tutankhamun','Ramesses II','Nefertiti'],
+['h','In which city was Archduke Franz Ferdinand assassinated in 1914?','Sarajevo','Vienna','Belgrade','Budapest'],
+['h','Which empire did Genghis Khan found?','Mongol','Ottoman','Mughal','Persian']]},
+art:{n:'Arts and books',d:'Painters, poets and novels',q:[
+['e','Who painted the Mona Lisa?','Leonardo da Vinci','Michelangelo','Raphael','Rembrandt'],
+['e','Who wrote Romeo and Juliet?','William Shakespeare','Charles Dickens','Jane Austen','Geoffrey Chaucer'],
+['e','Who wrote the Harry Potter books?','J.K. Rowling','Roald Dahl','C.S. Lewis','J.R.R. Tolkien'],
+['e','In which city is the Louvre museum?','Paris','Rome','London','Madrid'],
+['m','Who painted The Starry Night?','Vincent van Gogh','Claude Monet','Pablo Picasso','Salvador Dal\u00ed'],
+['m','Who wrote the novel 1984?','George Orwell','Aldous Huxley','Ray Bradbury','H.G. Wells'],
+['m','Who wrote Pride and Prejudice?','Jane Austen','Charlotte Bront\u00eb','Emily Bront\u00eb','Mary Shelley'],
+['m','Who sculpted the statue of David in Florence, finished in 1504?','Michelangelo','Donatello','Bernini','Rodin'],
+['m','Salvador Dal\u00ed is best known for which art movement?','Surrealism','Cubism','Impressionism','Baroque'],
+['h','Who wrote One Hundred Years of Solitude?','Gabriel Garc\u00eda M\u00e1rquez','Isabel Allende','Jorge Luis Borges','Pablo Neruda'],
+['h','Who is the ship\u2019s captain in Moby-Dick?','Ahab','Nemo','Hook','Queequeg'],
+['h','Who wrote The Divine Comedy?','Dante Alighieri','Petrarch','Boccaccio','Virgil']]},
+scr:{n:'Screen and music',d:'Films, bands and composers',q:[
+['e','Which instrument usually has 88 keys?','Piano','Organ','Accordion','Harp'],
+['e','What is the name of the cowboy toy in Toy Story?','Woody','Buzz','Jessie','Rex'],
+['e','In The Lion King, what is Simba\u2019s father called?','Mufasa','Scar','Rafiki','Zazu'],
+['e','How many strings does a standard guitar have?','6','4','5','7'],
+['e','Which film series features the line \u201cMay the Force be with you\u201d?','Star Wars','Star Trek','Dune','The Matrix'],
+['m','Which band recorded Hey Jude?','The Beatles','The Rolling Stones','Queen','The Who'],
+['m','Who composed the Moonlight Sonata?','Ludwig van Beethoven','Wolfgang Amadeus Mozart','Fr\u00e9d\u00e9ric Chopin','J.S. Bach'],
+['m','Freddie Mercury was the lead singer of which band?','Queen','The Who','Led Zeppelin','Aerosmith'],
+['m','How many lines are in a standard musical staff?','5','4','6','7'],
+['m','How many strings does a standard violin have?','4','5','6','3'],
+['h','Who composed The Four Seasons?','Antonio Vivaldi','J.S. Bach','Mozart','Handel'],
+['h','What was Disney\u2019s first feature-length animated film, from 1937?','Snow White and the Seven Dwarfs','Pinocchio','Fantasia','Bambi'],
+['h','Which film won the very first Academy Award for Best Picture?','Wings','Sunrise','Metropolis','The Jazz Singer']]},
+spo:{n:'Sport',d:'Balls, laps and records',q:[
+['e','How many players does a soccer team have on the field?','11','9','10','12'],
+['e','In which sport do you hit a shuttlecock?','Badminton','Tennis','Squash','Volleyball'],
+['e','How many rings are on the Olympic flag?','5','4','6','7'],
+['e','In which sport would you see a slam dunk?','Basketball','Volleyball','Tennis','Baseball'],
+['m','How long is a marathon, roughly?','42 km','26 km','50 km','35 km'],
+['m','How many points is a touchdown worth in American football?','6','7','3','5'],
+['m','In tennis, what is a score of zero called?','Love','Nil','Duck','Zip'],
+['m','In golf, what is one stroke under par called?','Birdie','Eagle','Bogey','Albatross'],
+['m','What is the highest score possible with three darts?','180','150','171','200'],
+['m','How many balls are in a standard over in cricket?','6','5','8','4'],
+['h','How many players are on the field per team in rugby union?','15','13','11','12'],
+['h','Where were the first modern Olympic Games held in 1896?','Athens','Paris','London','Rome'],
+['h','What is the maximum break in standard snooker?','147','155','180','140']]},
+fod:{n:'Food and drink',d:'Dishes, spices and where they come from',q:[
+['e','What is the main ingredient in guacamole?','Avocado','Lime','Pea','Cucumber'],
+['e','Raisins are dried versions of which fruit?','Grapes','Plums','Figs','Dates'],
+['e','Which country is pizza originally from?','Italy','Greece','USA','France'],
+['e','Sushi traditionally comes from which country?','Japan','China','Thailand','Korea'],
+['m','What is the main ingredient in hummus?','Chickpeas','Lentils','Fava beans','Peas'],
+['m','What is tofu made from?','Soybeans','Rice','Wheat','Peanuts'],
+['m','Which spice is the most expensive by weight?','Saffron','Vanilla','Cardamom','Cinnamon'],
+['m','Kimchi is a staple of which cuisine?','Korean','Japanese','Thai','Vietnamese'],
+['m','Which nut is used to make marzipan?','Almond','Hazelnut','Walnut','Cashew'],
+['m','Mead is made by fermenting what?','Honey','Apples','Barley','Grapes'],
+['h','Manchego cheese comes from which country?','Spain','Italy','Portugal','Mexico'],
+['h','Which pasta is shaped like little ears?','Orecchiette','Farfalle','Fusilli','Rigatoni'],
+['h','Which country produces the most coffee?','Brazil','Colombia','Vietnam','Ethiopia']]},
+bod:{n:'Human body',d:'Bones, organs and blood',q:[
+['e','Which organ pumps blood around the body?','Heart','Lungs','Liver','Kidneys'],
+['e','How many chambers does the human heart have?','4','2','3','6'],
+['m','How many bones are in the adult human body?','206','186','212','230'],
+['m','Which organ produces insulin?','Pancreas','Liver','Kidney','Spleen'],
+['m','What is the largest bone in the human body?','Femur','Tibia','Humerus','Pelvis'],
+['m','What is the largest organ of the human body?','Skin','Liver','Brain','Lungs'],
+['m','How many teeth does a typical adult have, including wisdom teeth?','32','28','36','30'],
+['m','Which vitamin does your skin make in sunlight?','Vitamin D','Vitamin C','Vitamin A','Vitamin B12'],
+['m','Which part of the eye controls how much light gets in?','Iris','Retina','Cornea','Lens'],
+['h','Which blood type is known as the universal donor?','O negative','AB positive','A negative','O positive'],
+['h','What is the smallest bone in the human body?','Stapes','Patella','Coccyx','Hyoid'],
+['h','In which organ would you find the hippocampus?','Brain','Ear','Heart','Kidney']]},
+wld:{n:'World',d:'Countries, mountains and oceans',q:[
+['e','How many continents are there?','7','5','6','8'],
+['e','What is the largest ocean on Earth?','Pacific','Atlantic','Indian','Arctic'],
+['e','Which country is shaped like a boot?','Italy','Spain','Greece','Chile'],
+['e','What is the largest country by area?','Russia','Canada','China','USA'],
+['m','What is the largest hot desert in the world?','Sahara','Gobi','Kalahari','Arabian'],
+['m','What is the smallest country in the world by area?','Vatican City','Monaco','San Marino','Liechtenstein'],
+['m','Which country has the largest population?','India','China','USA','Indonesia'],
+['m','Mount Everest sits on the border of Nepal and which country?','China','India','Bhutan','Pakistan'],
+['m','Which strait separates Europe from Africa?','Strait of Gibraltar','Bosporus','Strait of Hormuz','Bering Strait'],
+['h','Which country has the most time zones, counting its territories?','France','Russia','USA','China'],
+['h','What is the deepest known point in the ocean?','Challenger Deep','Puerto Rico Trench','Java Trench','Tonga Deep'],
+['h','Which African country was once called Abyssinia?','Ethiopia','Eritrea','Sudan','Somalia'],
+['h','What is the longest mountain range above sea level?','Andes','Rockies','Himalayas','Urals']]},
+tec:{n:'Inventions',d:'Gadgets, code and bright ideas',q:[
+['e','Which company makes the iPhone?','Apple','Samsung','Google','Sony'],
+['e','The Wright brothers made the first powered what?','Aeroplane flight','Car','Submarine','Helicopter'],
+['e','Which programming language shares its name with a snake?','Python','Java','Ruby','Swift'],
+['e','How many bits are in a byte?','8','4','16','10'],
+['m','Who patented the telephone in 1876?','Alexander Graham Bell','Thomas Edison','Nikola Tesla','Guglielmo Marconi'],
+['m','What does CPU stand for?','Central processing unit','Computer power unit','Central program utility','Core processing unit'],
+['m','Who is often called the first computer programmer?','Ada Lovelace','Alan Turing','Charles Babbage','Grace Hopper'],
+['m','Who invented the World Wide Web?','Tim Berners-Lee','Bill Gates','Vint Cerf','Steve Jobs'],
+['m','Who discovered penicillin?','Alexander Fleming','Louis Pasteur','Joseph Lister','Edward Jenner'],
+['m','Who introduced movable-type printing to Europe?','Johannes Gutenberg','Leonardo da Vinci','Galileo Galilei','William Caxton'],
+['h','What does HTTP stand for?','HyperText Transfer Protocol','High Transfer Text Protocol','HyperText Transmission Program','Host Text Transfer Protocol'],
+['h','What is the binary number 1010 in decimal?','10','8','12','5'],
+['h','What does GPS stand for?','Global Positioning System','General Position Satellite','Geo Pointing System','Global Path Service']]}
+};
+/* [tier, statement, true?] */
+const TF=[
+['e','The Sun is a star.',1],['e','Penguins live at the North Pole.',0],['e','Spiders are insects.',0],['e','A tomato is botanically a fruit.',1],
+['e','The capital of Australia is Sydney.',0],['e','Sharks are mammals.',0],['e','The Great Wall of China is visible from the Moon with the naked eye.',0],
+['m','Bananas are botanically berries.',1],['m','Lightning never strikes the same place twice.',0],['m','Goldfish only have a three-second memory.',0],
+['m','Venus is the hottest planet in the solar system.',1],['m','Sound travels faster in water than in air.',1],['m','Octopuses have blue blood.',1],
+['m','Bats are blind.',0],['m','Wombat poop is cube-shaped.',1],['m','An ostrich\u2019s eye is bigger than its brain.',1],['m','Water boils at a lower temperature high on a mountain.',1],
+['m','Honey can stay edible for thousands of years.',1],
+['h','Strawberries are botanically berries.',0],['h','Napoleon was unusually short for his time.',0],['h','Glass is a very slow-moving liquid.',0],
+['h','A day on Venus is longer than its year.',1],['h','Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.',1],
+['h','Oxford University is older than the Aztec capital Tenochtitlan.',1],['h','There are more trees on Earth than stars in the Milky Way.',1],
+['h','The Eiffel Tower can grow over 10 cm taller in summer heat.',1],['h','Australia is wider than the Moon.',1],['h','Mount Everest is the tallest mountain measured from base to peak.',0]];
+
+/* ---------- generator data ---------- */
+const CAP={
+e:[['France','Paris','Lyon'],['Italy','Rome','Milan'],['Japan','Tokyo','Osaka'],['Spain','Madrid','Barcelona'],['Germany','Berlin','Munich'],['the United Kingdom','London','Manchester'],['Russia','Moscow','Saint Petersburg'],['Egypt','Cairo','Alexandria'],['China','Beijing','Shanghai'],['Greece','Athens','Thessaloniki'],['Ireland','Dublin','Cork'],['Portugal','Lisbon','Porto'],['Thailand','Bangkok','Phuket'],['Mexico','Mexico City','Cancún']],
+m:[['Canada','Ottawa','Toronto'],['Australia','Canberra','Sydney'],['Turkey','Ankara','Istanbul'],['Brazil','Brasília','Rio de Janeiro'],['Argentina','Buenos Aires','Córdoba'],['Sweden','Stockholm','Gothenburg'],['Norway','Oslo','Bergen'],['Poland','Warsaw','Kraków'],['Kenya','Nairobi','Mombasa'],['South Korea','Seoul','Busan'],['Peru','Lima','Cusco'],['Austria','Vienna','Salzburg'],['Hungary','Budapest','Debrecen'],['Vietnam','Hanoi','Ho Chi Minh City'],['Finland','Helsinki','Tampere'],['Denmark','Copenhagen','Aarhus'],['India','New Delhi','Mumbai'],['Colombia','Bogotá','Medellín']],
+h:[['Mongolia','Ulaanbaatar',''],['Kazakhstan','Astana','Almaty'],['New Zealand','Wellington','Auckland'],['Nigeria','Abuja','Lagos'],['Pakistan','Islamabad','Karachi'],['Morocco','Rabat','Casablanca'],['Switzerland','Bern','Zurich'],['Myanmar','Naypyidaw','Yangon'],['Tanzania','Dodoma','Dar es Salaam'],['Ecuador','Quito','Guayaquil'],['Iceland','Reykjavík',''],['Slovenia','Ljubljana',''],['Ethiopia','Addis Ababa',''],['Jordan','Amman',''],['Uruguay','Montevideo',''],['Bhutan','Thimphu',''],['Laos','Vientiane',''],['Ghana','Accra','Kumasi'],['Nepal','Kathmandu','Pokhara'],['Croatia','Zagreb','Split']]};
+const EL={
+e:[['H','Hydrogen'],['O','Oxygen'],['C','Carbon'],['N','Nitrogen'],['He','Helium'],['Fe','Iron'],['Au','Gold'],['Ag','Silver'],['Na','Sodium'],['Ca','Calcium'],['Cu','Copper'],['Cl','Chlorine']],
+m:[['K','Potassium'],['Pb','Lead'],['Hg','Mercury'],['Sn','Tin'],['Zn','Zinc'],['Ne','Neon'],['Mg','Magnesium'],['Al','Aluminium'],['S','Sulfur'],['P','Phosphorus'],['Si','Silicon'],['U','Uranium'],['Ni','Nickel'],['Pt','Platinum'],['Li','Lithium']],
+h:[['W','Tungsten'],['Sb','Antimony'],['Sr','Strontium'],['Ti','Titanium'],['Co','Cobalt'],['Mn','Manganese'],['Cr','Chromium'],['Bi','Bismuth'],['Rn','Radon'],['Xe','Xenon'],['Kr','Krypton'],['As','Arsenic']]};
+const WORDS={
+e:[['TIGER','An animal'],['MUSIC','You listen to it'],['CHAIR','Furniture'],['PLANT','It grows'],['RIVER','Flowing water'],['ZEBRA','A striped animal'],['JUICE','A drink'],['CANDY','A sweet treat'],['TRAIN','Transport'],['GHOST','Spooky'],['PIANO','An instrument'],['APPLE','A fruit']],
+m:[['KITCHEN','A room'],['JOURNEY','A long trip'],['BALLOON','Party decoration'],['DIAMOND','A gemstone'],['VOLCANO','It erupts'],['PYRAMID','An ancient tomb'],['LIBRARY','Full of books'],['PENGUIN','A bird that can\u2019t fly'],['GALAXY','Billions of stars'],['DOLPHIN','A sea mammal'],['TRUMPET','An instrument'],['BLANKET','Keeps you warm']],
+h:[['CHOCOLATE','A sweet'],['ADVENTURE','An exciting journey'],['TELESCOPE','See far away'],['BUTTERFLY','An insect'],['SKYSCRAPER','A very tall building'],['PINEAPPLE','A tropical fruit'],['CROCODILE','A reptile'],['HURRICANE','A storm'],['MICROSCOPE','See tiny things'],['AVALANCHE','A snow slide'],['NEWSPAPER','A daily read']]};
+const EV=[["The Great Pyramid of Giza is finished",-2560],["Rome is founded, by tradition",-753],["Vesuvius buries Pompeii",79],["The Western Roman Empire falls",476],["The Battle of Hastings",1066],["Magna Carta is sealed",1215],["The Black Death reaches Europe",1347],["Constantinople falls to the Ottomans",1453],["Columbus reaches the Americas",1492],["Martin Luther posts his 95 Theses",1517],["Shakespeare is born",1564],["The Mayflower sails to America",1620],["The US Declaration of Independence",1776],["The French Revolution begins",1789],["The Battle of Waterloo",1815],["Darwin publishes On the Origin of Species",1859],["The American Civil War begins",1861],["The telephone is patented",1876],["The Eiffel Tower is finished",1889],["The first modern Olympic Games",1896],["The Wright brothers\u2019 first powered flight",1903],["The Titanic sinks",1912],["World War I begins",1914],["Penicillin is discovered",1928],["World War II ends",1945],["The structure of DNA is described",1953],["Sputnik is launched",1957],["Yuri Gagarin becomes the first human in space",1961],["Humans first land on the Moon",1969],["The Chernobyl disaster",1986],["The Berlin Wall falls",1989],["The first website goes online",1991],["Euro notes and coins enter circulation",2002],["The first iPhone goes on sale",2007]];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.random()*n|0, pickOne=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>Math.round(n).toLocaleString('en-US'), money=n=>'$'+fmt(n);
+const yr=y=>y<0?(-y)+' BC':''+y;
+const rivals=f=>Math.max(1,Math.round(POOL**(1-f/TOP)));
+const tierOf=f=>BOSS[f]?(f===5?'m':'h'):(f<=5?'e':f<=10?'m':'h');
+const near=t=>t==='e'?['m']:t==='m'?['e','h']:['m'];
+const pay=f=>Math.round(1000*1.45**f/50)*50;
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let seen=new Set(load('topfloor-seen',[]));
+const markSeen=k=>{seen.add(k);save('topfloor-seen',[...seen].slice(-400))};
+function nums(ans,spread){const out=new Set([ans]);let g=0;while(out.size<4&&g++<200){const d=(rnd(spread)+1)*(Math.random()<.5?-1:1);if(ans+d>0)out.add(ans+d)}return [...out].slice(1).map(String)}
+
+/* ---------- categories ---------- */
+function fromBank(id){
+  return t=>{
+    const list=BANK[id].q.map((r,i)=>({r,key:id+i})).filter(x=>!S.used.includes(x.key));
+    const tiers=[t,...near(t)];
+    for(const pass of [0,1])for(const tt of tiers){
+      const c=list.filter(x=>x.r[0]===tt&&(pass||!seen.has(x.key)));
+      if(c.length){const x=pickOne(c);return {key:x.key,t:'mc',q:x.r[1],a:x.r[2],opts:shuffle(x.r.slice(2,6)),bank:1}}
+    }
+    return null;
+  };
+}
+function fromTF(t){
+  const list=TF.map((r,i)=>({r,key:'tf'+i})).filter(x=>!S.used.includes(x.key));
+  for(const pass of [0,1])for(const tt of [t,...near(t)]){
+    const c=list.filter(x=>x.r[0]===tt&&(pass||!seen.has(x.key)));
+    if(c.length){const x=pickOne(c);return {key:x.key,t:'tf',q:x.r[1],a:x.r[2]?'True':'False',opts:['True','False'],bank:1}}
+  }
+  return null;
+}
+function genCap(t){
+  const L=CAP[t].filter(c=>!S.used.includes('cap'+c[0]));if(!L.length)return null;
+  const c=pickOne(L), others=shuffle(CAP[t].filter(x=>x!==c));
+  if(Math.random()<.6){
+    const w=[];if(c[2])w.push(c[2]);for(const o of others){if(w.length>=3)break;w.push(o[1])}
+    return {key:'cap'+c[0],t:'mc',q:`What is the capital of ${c[0]}?`,a:c[1],opts:shuffle([c[1],...w])};
+  }
+  const cap=s=>s.replace(/^the /,'').replace(/^./,m=>m.toUpperCase());
+  return {key:'cap'+c[0],t:'mc',q:`${c[1]} is the capital of which country?`,a:cap(c[0]),opts:shuffle([c[0],...others.slice(0,3).map(o=>o[0])].map(cap))};
+}
+function genEl(t){
+  const L=EL[t].filter(e=>!S.used.includes('el'+e[0]));if(!L.length)return null;
+  const e=pickOne(L), o=shuffle(EL[t].filter(x=>x!==e)).slice(0,3);
+  return Math.random()<.5
+    ?{key:'el'+e[0],t:'mc',q:`Which element has the chemical symbol ${e[0]}?`,a:e[1],opts:shuffle([e[1],...o.map(x=>x[1])])}
+    :{key:'el'+e[0],t:'mc',q:`What is the chemical symbol for ${e[1].toLowerCase()}?`,a:e[0],opts:shuffle([e[0],...o.map(x=>x[0])])};
+}
+function genMath(t){
+  let q,a,s;
+  const r=(lo,hi)=>lo+rnd(hi-lo+1);
+  const k=rnd(3);
+  if(t==='e'){
+    if(k===0){const x=r(12,89),y=r(12,89);q=`${x} + ${y}`;a=x+y;s=12}
+    else if(k===1){const x=r(3,9),y=r(4,9);q=`${x} \u00d7 ${y}`;a=x*y;s=6}
+    else{const y=r(12,49),x=y+r(10,60);q=`${x} \u2212 ${y}`;a=x-y;s=10}
+  }else if(t==='m'){
+    if(k===0){const x=r(12,25),y=r(3,9);q=`${x} \u00d7 ${y}`;a=x*y;s=12}
+    else if(k===1){const p=pickOne([10,20,25,50,75]),n=r(2,20)*20;q=`${p}% of ${n}`;a=p*n/100;s=Math.max(5,a/4|0)}
+    else{const x=r(11,15);q=`${x}\u00b2`;a=x*x;s=15}
+  }else{
+    if(k===0){const x=r(13,29),y=r(11,19);q=`${x} \u00d7 ${y}`;a=x*y;s=30}
+    else if(k===1){const p=pickOne([15,35,45,65]),n=r(2,20)*20;q=`${p}% of ${n}`;a=p*n/100;s=Math.max(6,a/4|0)}
+    else{const x=r(13,25);q=`the square root of ${x*x}`;a=x;s=3}
+  }
+  return {key:'math'+q,t:'mc',q:`What is ${q}?`,a:String(a),opts:shuffle([String(a),...nums(a,s)])};
+}
+function genWord(t){
+  const L=WORDS[t].filter(w=>!S.used.includes('w'+w[0]));if(!L.length)return null;
+  const [w,h]=pickOne(L);let sc=w;let g=0;while((sc===w)&&g++<20)sc=shuffle(w.split('')).join('');
+  return {key:'w'+w,t:'type',q:'Unscramble the word',scr:sc,hint:h,a:w};
+}
+function genFirst(t){
+  const gap=t==='e'?[200,9999]:t==='m'?[30,200]:[1,30];
+  for(let g=0;g<200;g++){
+    const a=pickOne(EV),b=pickOne(EV),d=Math.abs(a[1]-b[1]);
+    if(a===b||d<gap[0]||d>gap[1])continue;
+    const key='ev'+a[0]+b[0];if(S.used.includes(key))continue;
+    if(t!=='e'&&Math.random()<.4){
+      const sp=t==='m'?25:6,o=new Set([a[1]]);while(o.size<4){const v=a[1]+(rnd(sp)+1)*(Math.random()<.5?-1:1);if(v<2026)o.add(v)}
+      return {key:'yr'+a[0],t:'mc',q:`In what year? ${a[0]}.`,a:yr(a[1]),opts:shuffle([...o].map(yr))};
+    }
+    return {key,t:'first',q:'Which happened first?',a:a[1]<b[1]?a[0]:b[0],opts:[a[0],b[0]],years:{[a[0]]:yr(a[1]),[b[0]]:yr(b[1])}};
+  }
+  return null;
+}
+const CATS={
+  ...Object.fromEntries(Object.keys(BANK).map(k=>[k,{n:BANK[k].n,d:BANK[k].d,make:fromBank(k)}])),
+  tf:{n:'True or false',d:'Myths, facts and surprises',make:fromTF},
+  cap:{n:'Capitals',d:'Name the capital city',make:genCap},
+  el:{n:'Elements',d:'Chemical symbols and names',make:genEl},
+  math:{n:'Quick maths',d:'Mental arithmetic against the clock',make:genMath},
+  word:{n:'Word scramble',d:'Type the unscrambled word',make:genWord},
+  first:{n:'Timeline',d:'Which came first, and when',make:genFirst}
+};
+const CAT_IDS=Object.keys(CATS);
+
+/* ---------- events ---------- */
+const EVENTS=[
+ {id:'bonus',t:'Year-end bonus',d:f=>`Finance found some spare cash. You get ${money(pay(f)*2)}.`,ok:'Take the money',run:f=>{S.cash+=pay(f)*2}},
+ {id:'mentor',t:'A mentor takes you to lunch',d:()=>'They share their old notes. You get an extra Cut two.',ok:'Thanks',run:()=>{S.cut++}},
+ {id:'intern',t:'An eager intern',d:()=>'Someone wants to help. You get an extra Delegate.',ok:'Welcome aboard',run:()=>{S.del++}},
+ {id:'coffee',t:'The coffee machine broke',d:()=>'Everyone is sluggish. Your next question has only 10 seconds.',ok:'Grit your teeth',run:()=>{S.mods.time=10}},
+ {id:'audit',t:'Surprise audit',d:()=>'Expenses got flagged. You lose 10% of your salary.',ok:'Pay up',run:()=>{S.cash=Math.round(S.cash*.9)}},
+ {id:'reorg',t:'Reorg',d:()=>'Management picks your next topic for you, but it pays double.',ok:'Fine',run:()=>{S.mods.forced=true}},
+ {id:'bet',t:'Office bet',d:()=>`A coworker bets you can\u2019t get the next one right. Wager half your salary (${money(S.cash/2)})?`,ok:'Bet',no:'Pass',cond:()=>S.cash>=2000,run:()=>{S.mods.bet=Math.round(S.cash/2)}},
+ {id:'retreat',t:'Team-building quiz',d:()=>'Get one true-or-false right in 10 seconds and HR wipes a strike off your record.',ok:'Play',no:'Skip',cond:()=>S.strikes<3,run:()=>{S.mods.retreat=true}}
+];
+const SHOP=[
+ {id:'strike',n:'Hire a lawyer',d:'Win back one strike',p:8000,can:()=>S.strikes<3,run:()=>S.strikes++},
+ {id:'cut',n:'Cut two',d:'Removes two wrong answers',p:4000,run:()=>S.cut++},
+ {id:'del',n:'Delegate',d:'Swap a question for a new one',p:4000,run:()=>S.del++},
+ {id:'time',n:'Flexible deadlines',d:'+4 seconds on every question',p:6000,run:()=>S.extra+=4},
+ {id:'ins',n:'Golden parachute',d:'Your next mistake costs no strike',p:5000,can:()=>!S.insured,run:()=>S.insured=true}
+];
+
+/* ---------- state ---------- */
+const floorsEl=$('floors'),panel=$('panel'),me=$('me'),oddsEl=$('odds');
+let S,timer=null,left=0,total=BASE_TIME,locked=false;
+function fresh(){return{phase:'intro',floor:0,strikes:3,cash:0,streak:0,best:0,right:0,asked:0,cut:1,del:1,extra:0,insured:false,used:[],q:null,hidden:[],cat:null,mult:1,offer:[],event:null,boss:null,mods:{},lastEv:0,bought:{}}}
+
+floorsEl.innerHTML=TITLES.slice(1).map((t,i)=>`<div class="fl${i+1===TOP?' top':''}${BOSS[i+1]?' boss':''}" data-i="${i+1}"><span class="win"></span><span class="t">${i+1}. ${t}</span></div>`).join('');
+
+function drawTower(){
+  floorsEl.querySelectorAll('.fl').forEach(el=>{const i=+el.dataset.i;el.classList.toggle('lit',i<=S.floor);el.classList.toggle('now',i===S.floor)});
+  me.style.bottom=(S.floor===0?6:34+(S.floor-1)*29+1)+'px';
+  oddsEl.textContent='1 in '+fmt(rivals(S.floor));
+}
+function pop(text,hot,up=0){
+  const p=document.createElement('div');p.className='pop'+(hot?' hot':'');p.textContent=text;
+  p.style.bottom=(34+Math.max(0,S.floor-1)*29+30+up)+'px';
+  $('tower').appendChild(p);setTimeout(()=>p.remove(),1900);
+}
+const mult=()=>1+.25*Math.min(S.streak,8);
+const strikesHTML=()=>`<span class="strikes" title="Strikes left">${[0,1,2].map(i=>`<span class="${i<S.strikes?'':'off'}"></span>`).join('')}</span>`;
+const hud=()=>`<div class="hud"><span>Floor <b>${S.floor}</b>/${TOP}</span><span class="cash">Salary <b>${money(S.cash)}</b></span><span class="streak">Streak <b>${S.streak}</b> (\u00d7${mult().toFixed(2)})</span>${strikesHTML()}${S.insured?'<span class="tag">Parachute</span>':''}</div>`;
+
+/* ---------- flow ---------- */
+function nextStep(){
+  if(S.strikes<=0||S.floor>=TOP){endRun();return}
+  if(S.event){S.phase='event';render();return}
+  if(BOSS[S.floor+1]){if(!S.boss)S.boss={n:0,right:0,wrong:0};S.phase='bossIntro';render();return}
+  if(S.mods.forced){S.mods.forced=false;askCat(pickOne(CAT_IDS),2);return}
+  const pool=shuffle(CAT_IDS.filter(c=>c!==S.cat));
+  S.offer=pool.slice(0,2);S.phase='pick';render();
+}
+function makeQ(cat,t){
+  let q=CATS[cat].make(t);let g=0;
+  while(!q&&g++<20){cat=pickOne(CAT_IDS);q=CATS[cat].make(t)}
+  q.cat=CATS[cat].n;q.tier=t;S.used.push(q.key);if(q.bank)markSeen(q.key);
+  return q;
+}
+function askCat(cat,m){
+  S.cat=cat;S.mult=m;S.q=makeQ(cat,tierOf(S.floor+1));S.hidden=[];S.phase='q';
+  render();startTimer();
+}
+function askBoss(){
+  const cat=pickOne(CAT_IDS.filter(c=>c!=='word'));
+  S.cat=cat;S.mult=1;S.q=makeQ(cat,tierOf(S.floor+1));S.hidden=[];S.phase='q';render();startTimer(12);
+}
+function askRetreat(){
+  S.q=fromTF(tierOf(S.floor+1))||makeQ('tf','m');S.q.cat='Team-building quiz';S.q.tier='';S.used.push(S.q.key);S.q.retreat=true;
+  S.hidden=[];S.phase='q';render();startTimer(10);
+}
+function qTime(){
+  if(S.mods.time){const t=S.mods.time;S.mods.time=0;return t}
+  return BASE_TIME+S.extra+(S.q.t==='type'?8:0);
+}
+function startTimer(fixed){
+  clearInterval(timer);total=fixed||qTime();left=total;locked=false;bar();
+  timer=setInterval(()=>{left-=.1;if(left<=0){left=0;bar();answer(null)}else bar()},100);
+}
+function bar(){const b=$('bar');if(b)b.style.width=(left/total*100)+'%'}
+
+function answer(val){
+  if(locked)return;locked=true;clearInterval(timer);
+  const q=S.q, ok=val!=null&&String(val).toUpperCase()===q.a.toUpperCase();
+  const msg=$('msg');
+  if(q.t==='type'){const inp=$('ans');if(inp){inp.disabled=true;inp.classList.add(ok?'ok':'no')}}
+  else{
+    panel.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===q.a)b.classList.add('ok');else if(b.dataset.v===val)b.classList.add('no')});
+  }
+  const extra=q.years?` (${Object.entries(q.years).map(([k,v])=>v).join(' vs ')})`:'';
+  let delay=ok?1500:2300;
+
+  if(q.retreat){
+    S.mods.retreat=false;
+    if(ok){S.strikes=Math.min(3,S.strikes+1);msg.className='msg ok';msg.textContent='Nice. One strike wiped.'}
+    else{msg.className='msg no';msg.textContent='No luck. The answer was '+q.a+'. Nothing lost.'}
+    refreshHud();setTimeout(nextStep,delay);return;
+  }
+  S.asked++;
+  if(S.boss){
+    S.boss.n++;
+    if(ok){S.boss.right++;S.right++;msg.className='msg ok';msg.textContent=`Correct. ${S.boss.right} of 2 needed.`}
+    else{S.boss.wrong++;msg.className='msg no';msg.textContent=(val==null?'Time\u2019s up. ':'Wrong. ')+'It was '+q.a+extra+'.'}
+    if(S.boss.right>=2){
+      const bonus=pay(S.floor+1)*3;S.floor++;S.cash+=bonus;S.boss=null;S.streak++;S.best=Math.max(S.best,S.streak);
+      setTimeout(()=>{drawTower();pop('Boss beaten  +'+money(bonus),true);
+        if(S.floor>=TOP){endRun();return}
+        S.phase='shop';S.bought={};render()},delay);
+      return;
+    }
+    if(S.boss.wrong>=2){
+      S.boss=null;S.streak=0;
+      if(S.insured){S.insured=false;msg.textContent+=' Your golden parachute saves you.'}
+      else{S.strikes--;msg.textContent+=' Boss failed: one strike.'}
+      refreshHud();setTimeout(nextStep,delay+300);return;
+    }
+    refreshHud();setTimeout(askBoss,delay);return;
+  }
+  if(ok){
+    S.right++;S.streak++;S.best=Math.max(S.best,S.streak);
+    let earned=pay(S.floor+1)*S.mult*mult()*(1+.5*left/total);
+    if(S.mods.bet){earned+=S.mods.bet;S.mods.bet=0}
+    S.cash+=earned;S.floor++;
+    let txt=`Correct. +${money(earned)}. Promoted to ${TITLES[S.floor]}.`;
+    let express=false;
+    if(S.streak%4===0&&S.floor+1<TOP&&!BOSS[S.floor+1]){S.floor++;express=true;txt+=` Express elevator to ${TITLES[S.floor]}!`}
+    msg.className='msg ok';msg.textContent=txt;
+    drawTower();pop('\u2212'+fmt(rivals(S.floor-1-(express?1:0))-rivals(S.floor))+' rivals');
+    if(express)setTimeout(()=>pop('Express elevator',true,0),300);
+    if(S.floor>=3&&S.floor-S.lastEv>=2&&Math.random()<.4){
+      const opts=EVENTS.filter(e=>!e.cond||e.cond());S.event=pickOne(opts).id;S.lastEv=S.floor;
+    }
+  }else{
+    S.streak=0;
+    if(S.mods.bet){S.cash-=S.mods.bet;S.mods.bet=0}
+    msg.className='msg no';msg.textContent=(val==null?'Time\u2019s up. ':'Not quite. ')+'It was '+q.a+extra+'. ';
+    if(S.insured){S.insured=false;msg.textContent+='Your golden parachute saves you.'}
+    else{S.strikes--;msg.textContent+=S.strikes?`${S.strikes} strike${S.strikes>1?'s':''} left.`:''}
+  }
+  refreshHud();setTimeout(nextStep,delay);
+}
+function refreshHud(){const h=panel.querySelector('.hud');if(h)h.outerHTML=hud()}
+
+function useCut(){
+  if(!S.cut||locked)return;const q=S.q;
+  if(q.t==='type'){S.cut--;S.hidden=['hint'];}
+  else if(q.t==='mc'){S.cut--;S.hidden=shuffle(q.opts.filter(o=>o!==q.a)).slice(0,2)}
+  else return;
+  const l=left,tt=total;render();left=l;total=tt;bar();
+}
+function useDel(){
+  if(!S.del||locked||S.q.retreat)return;S.del--;
+  if(S.boss){askBoss();return}
+  askCat(S.cat,S.mult);
+}
+
+function endRun(){
+  clearInterval(timer);S.phase='end';
+  const runs=load('topfloor-runs',[]);S.runId=Date.now();
+  runs.push({id:S.runId,f:S.floor,c:Math.round(S.cash)});
+  runs.sort((a,b)=>b.f-a.f||b.c-a.c);save('topfloor-runs',runs.slice(0,8));
+  render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  drawTower();
+  const P=S.phase;
+  if(P==='intro'){
+    const runs=load('topfloor-runs',[]);
+    panel.innerHTML=`<div class="stack">
+      <h2>Start in the lobby</h2>
+      <p>On each floor you pick a topic. Right answers earn salary and a promotion; fast answers and streaks pay more, and every fourth answer in a row rides the <b>express elevator</b> up an extra floor. Three strikes and you\u2019re out.</p>
+      <p>Floors 5, 10 and 15 are <b>boss rounds</b>. Beat one and you visit the <b>break room shop</b> to spend your salary. Random office events can help or hurt you along the way.</p>
+      <ul class="ladder">${TITLES.slice(1).map((t,i)=>`<li class="${BOSS[i+1]?'b':''}">${t}</li>`).join('')}</ul>
+      <p>${CAT_IDS.length} topics, with timelines, capitals, maths and word scrambles generated fresh every run. Questions you\u2019ve already seen are held back until you\u2019ve been through the rest.</p>
+      <div class="row"><button class="go" id="start">Take the elevator</button>${runs.length?`<span style="color:var(--soft);font-size:14px">Best run: ${TITLES[runs[0].f]}, ${money(runs[0].c)}</span>`:''}</div>
+    </div>`;
+    $('start').onclick=()=>{S=fresh();nextStep()};
+    return;
+  }
+  if(P==='pick'){
+    const t=tierOf(S.floor+1),base=pay(S.floor+1);
+    panel.innerHTML=hud()+`<div class="stack">
+      <h2>Floor ${S.floor+1}: ${TITLES[S.floor+1]}</h2>
+      <p>Pick a topic for this promotion. Questions are <b>${{e:'easy',m:'medium',h:'hard'}[t]}</b> on this stretch of the tower.</p>
+      <div class="cards">${S.offer.map(c=>`<button class="cardbtn" data-c="${c}"><h3>${CATS[c].n}</h3><span>${CATS[c].d}</span><em>Pays ${money(base)}+</em></button>`).join('')}
+      <button class="cardbtn mystery" data-c="?"><h3>Mystery box</h3><span>Any topic, sight unseen</span><em>Pays ${money(base*1.5)}+</em></button></div>
+    </div>`;
+    panel.querySelectorAll('.cardbtn').forEach(b=>b.onclick=()=>{const c=b.dataset.c;c==='?'?askCat(pickOne(CAT_IDS),1.5):askCat(c,1)});
+    return;
+  }
+  if(P==='event'){
+    const e=EVENTS.find(x=>x.id===S.event);
+    panel.innerHTML=hud()+`<div class="event stack"><h2>${e.t}</h2><p>${e.d(S.floor)}</p>
+      <div class="row"><button class="go" id="evok">${e.ok}</button>${e.no?`<button class="ghost" id="evno">${e.no}</button>`:''}</div></div>`;
+    $('evok').onclick=()=>{S.event=null;e.run(S.floor);if(S.mods.retreat){askRetreat();return}nextStep()};
+    if(e.no)$('evno').onclick=()=>{S.event=null;nextStep()};
+    return;
+  }
+  if(P==='bossIntro'){
+    const b=BOSS[S.floor+1];
+    panel.innerHTML=hud()+`<div class="event boss stack"><h2>Boss: ${b.n}</h2><p>${b.d}</p><p>Win and you earn <b>${money(pay(S.floor+1)*3)}</b> and a trip to the shop. Lose and it costs a strike, then you face them again.</p>
+      <div class="row"><button class="go" id="fight">Walk in</button></div></div>`;
+    $('fight').onclick=askBoss;
+    return;
+  }
+  if(P==='shop'){
+    const k=S.floor>=10?6:1;
+    panel.innerHTML=hud()+`<div class="stack"><h2>Break room</h2><p>You made <b>${TITLES[S.floor]}</b>. Spend some salary before heading back up. Whatever you keep counts toward your final score.</p>
+      <div class="shop">${SHOP.map(it=>{const p=it.p*k,dis=S.cash<p||(it.can&&!it.can())||S.bought[it.id];return `<div class="item"><div><b>${it.n}</b><small>${it.d}</small></div><button data-s="${it.id}" ${dis?'disabled':''}>${S.bought[it.id]?'Bought':money(p)}</button></div>`}).join('')}</div>
+      <div class="row"><button class="go" id="back">Back to work</button></div></div>`;
+    panel.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id===b.dataset.s),p=it.p*k;if(S.cash<p)return;S.cash-=p;it.run();S.bought[it.id]=1;render()});
+    $('back').onclick=nextStep;
+    return;
+  }
+  if(P==='end'){
+    const won=S.floor>=TOP,runs=load('topfloor-runs',[]);
+    panel.innerHTML=`<div class="stack">
+      <h2>${won?'Billionaire. The penthouse is yours.':'You\u2019re fired.'}</h2>
+      <p>${won?'Out of a billion hopefuls, you are the one.':`You made it to floor ${S.floor}, <b>${TITLES[S.floor]}</b>. That made you 1 in ${fmt(rivals(S.floor))}.`}</p>
+      <div class="stats"><div><small>Final salary</small><b>${money(S.cash)}</b></div><div><small>Accuracy</small><b>${S.asked?Math.round(S.right/S.asked*100):0}%</b></div><div><small>Best streak</small><b>${S.best}</b></div><div><small>Questions</small><b>${S.asked}</b></div></div>
+      <h3 style="font-size:24px">Your best runs</h3>
+      <ol class="board">${runs.slice(0,5).map(r=>`<li class="${r.id===S.runId?'me2':''}"><span>${TITLES[r.f]}</span><b>${money(r.c)}</b></li>`).join('')}</ol>
+      <div class="row"><button class="go" id="again">Reapply</button></div>
+    </div>`;
+    $('again').onclick=()=>{S=fresh();nextStep()};
+    return;
+  }
+  // question
+  const q=S.q,boss=S.boss;
+  let body='';
+  if(q.t==='type'){
+    body=`<div class="scramble">${q.scr}</div><p style="margin:0;color:var(--soft)">Hint: ${q.hint}${S.hidden.includes('hint')?`, starts with <b>${q.a.slice(0,2)}</b>`:''}</p>
+      <form class="typerow" id="tf"><input id="ans" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your answer"><button class="go" type="submit">Submit</button></form>`;
+  }else{
+    body=`<div class="opts${q.t==='first'?' one':''}">${q.opts.map((o,i)=>`<button class="opt${S.hidden.includes(o)?' gone':''}" data-v="${o}"><kbd>${'ABCD'[i]}</kbd><span>${o}</span></button>`).join('')}</div>`;
+  }
+  const tierTxt=q.tier?{e:'easy',m:'medium',h:'hard'}[q.tier]:'';
+  panel.innerHTML=hud()+`
+    <div class="timer"><i id="bar"></i></div>
+    <div><div class="cat">${boss?`<span class="tag" style="background:var(--coral);color:#fff">Boss ${boss.n+1}/3</span>`:''}${S.mult>1&&!boss?`<span class="tag">\u00d7${S.mult} pay</span>`:''}${S.mods.bet?`<span class="tag">Bet ${money(S.mods.bet)}</span>`:''}<span>${q.cat}${tierTxt?' \u00b7 '+tierTxt:''}</span></div><h2>${q.q}</h2></div>
+    ${body}
+    <div class="msg" id="msg"></div>
+    <div class="row"><button class="ghost" id="cut" ${S.cut&&q.t!=='tf'&&q.t!=='first'&&!S.hidden.length?'':'disabled'}>${q.t==='type'?'Reveal letters':'Cut two'} (${S.cut})</button><button class="ghost" id="del" ${S.del&&!q.retreat?'':'disabled'}>Delegate (${S.del})</button></div>`;
+  panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.dataset.v));
+  $('cut').onclick=useCut;$('del').onclick=useDel;
+  if(q.t==='type'){$('tf').onsubmit=e=>{e.preventDefault();const v=$('ans').value.replace(/[^a-z]/gi,'');if(v)answer(v)};setTimeout(()=>$('ans')?.focus(),50)}
+  bar();
+}
+
+document.addEventListener('keydown',e=>{
+  if(S.phase!=='q'||locked||S.q.t==='type')return;
+  const k='abcd'.indexOf(e.key.toLowerCase());const o=S.q.opts[k];
+  if(o!=null&&!S.hidden.includes(o))answer(o);
+});
+
+function start(d){
+  S=d&&d.phase?Object.assign(fresh(),d):fresh();
+  render();
+  if(S.phase==='q'){locked=false;startTimer()}
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
